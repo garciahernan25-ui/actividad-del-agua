@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad del Agua vs Velocidad Relativa de Reacción</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.2.1/dist/chartjs-plugin-annotation.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            overflow: hidden;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .btn-home {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-home:hover {
+            background-color: #2980b9;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 500px;
+            margin-bottom: 30px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: center;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .slider-container {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .slider-container label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            -webkit-appearance: none;
+            background: #e0e0e0;
+            border-radius: 4px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #3498db;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .aw-value {
+            font-weight: 600;
+            color: #3498db;
+            min-width: 50px;
+            text-align: center;
+        }
+        
+        .reactions-info {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .reactions-info h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 1.4rem;
+        }
+        
+        .reactions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .reaction-item {
+            padding: 12px;
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .reaction-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        
+        .reaction-label {
+            font-weight: 600;
+            min-width: 30px;
+        }
+        
+        .reaction-name {
+            flex: 1;
+        }
+        
+        .reaction-value {
+            font-weight: 600;
+            color: #2c3e50;
+            min-width: 50px;
+            text-align: right;
+        }
+        
+        .zones-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .zone {
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+        }
+        
+        .zone h3 {
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        .zone-1 {
+            border-right: 1px solid #d1e3f6;
+        }
+        
+        .zone-2 {
+            border-right: 1px solid #d1e3f6;
+        }
+        /* Pie de página */
+        .footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 40px;
+        }
+        
+        .footer p {
+            margin: 0;
+            font-size: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+            
+            .reactions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .zones-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .zone {
+                border-right: none;
+                border-bottom: 1px solid #d1e3f6;
+                padding-bottom: 15px;
+            }
+            
+            .zone:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Actividad del Agua vs Velocidad Relativa de Reacción</h1>
+            <a href="index.html" class="btn-home">Inicio</a>
+        </header>
+        
+        <div class="controls">
+            <div class="slider-container">
+                <label for="aw-slider">Actividad del Agua (a<sub>w</sub>):</label>
+                <div class="slider-wrapper">
+                    <input type="range" id="aw-slider" min="0" max="1" step="0.01" value="0.5">
+                    <span class="aw-value" id="aw-display">0.50</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="reactionChart"></canvas>
+        </div>
+        
+        <div class="reactions-info">
+            <h2>Reacciones a a<sub>w</sub> = <span id="current-aw">0.50</span></h2>
+            <div class="reactions-grid" id="reactions-list">
+                <!-- Las reacciones se cargarán dinámicamente con JavaScript -->
+            </div>
+        </div>
+        
+        <div class="zones-info">
+            <div class="zone zone-1">
+                <h3>Zona 1: Monocapa</h3>
+                <p>a<sub>w</sub> = 0 - 0.22</p>
+                <p>Agua fuertemente unida, no disponible para reacciones</p>
+            </div>
+            <div class="zone zone-2">
+                <h3>Zona 2: Transición</h3>
+                <p>a<sub>w</sub> = 0.22 - 0.80</p>
+                <p>Agua en capas multilaminares y microcapilares</p>
+            </div>
+            <div class="zone zone-3">
+                <h3>Zona 3: Agua Libre</h3>
+                <p>a<sub>w</sub> = 0.80 - 1.0</p>
+                <p>Agua con alta movilidad, disponible para reacciones</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de las curvas (sin la isoterma de adsorción y con la curva H agregada)
+        const curves = {
+            'A': {
+                label: 'A: Oxidación de lípidos',
+                color: 'rgba(255, 99, 132, 1)',
+                data: [
+                    {x: 0.04, y: 8.5},
+                    {x: 0.1, y: 5.5},
+                    {x: 0.2, y: 4.6},
+                    {x: 0.3, y: 3},
+                    {x: 0.4, y: 3.2},
+                    {x: 0.5, y: 4.5},
+                    {x: 0.6, y: 7.6},
+                    {x: 0.7, y: 8.7},
+                    {x: 0.8, y: 9.2},
+                    {x: 0.9, y: 9},
+                    {x: 1, y: 8.6}
+                ]
+            },
+            'B': {
+                label: 'B: Reacciones hidrolíticas',
+                color: 'rgba(54, 162, 235, 1)',
+                data: [
+                    {x: 0.2, y: 0},
+                    {x: 0.3, y: 0.6},
+                    {x: 0.4, y: 1.5},
+                    {x: 0.5, y: 2.8},
+                    {x: 0.6, y: 5},
+                    {x: 0.7, y: 7}
+                ]
+            },
+            'C': {
+                label: 'C: Pardeamiento no enzimático',
+                color: 'rgba(255, 159, 64, 1)',
+                data: [
+                    {x: 0.18, y: 0},
+                    {x: 0.24, y: 0.3},
+                    {x: 0.3, y: 0.8},
+                    {x: 0.4, y: 1.8},
+                    {x: 0.5, y: 3.7},
+                    {x: 0.6, y: 7.6},
+                    {x: 0.7, y: 8.9},
+                    {x: 0.8, y: 9.3},
+                    {x: 0.9, y: 9}
+                ]
+            },
+            'E': {
+                label: 'E: Actividad enzimática',
+                color: 'rgba(153, 102, 255, 1)',
+                data: [
+                    {x: 0.3, y: 0},
+                    {x: 0.4, y: 0.4},
+                    {x: 0.5, y: 0.9},
+                    {x: 0.6, y: 1.6},
+                    {x: 0.7, y: 2.6},
+                    {x: 0.8, y: 3.8},
+                    {x: 0.9, y: 5.6},
+                    {x: 1, y:7.6}
+                ]
+            },
+            'F': {
+                label: 'F: Crecimiento de hongos',
+                color: 'rgba(255, 205, 86, 1)',
+                data: [
+                    {x: 0.69, y: 0},
+                    {x: 0.7, y: 0.3},
+                    {x: 0.8, y: 2.3},
+                    {x: 0.9, y: 5},
+                    {x:1, y:7}
+                ]
+            },
+            'G': {
+                label: 'G: Crecimiento de levaduras',
+                color: 'rgba(201, 203, 207, 1)',
+                data: [
+                    {x: 0.73, y: 0},
+                    {x: 0.8, y: 1.2},
+                    {x: 0.9, y: 3.5},
+                    {x: 1, y:5.9}
+                ]
+            },
+            'H': {
+                label: 'H: Crecimiento de bacterias',
+                color: 'rgba(75, 192, 192, 1)',
+                data: [
+                    {x: 0.8, y: 0},
+                    {x: 0.85, y: 1.1},
+                    {x: 0.9, y: 2.4},
+                    {x:1, y:4.8}
+                ]
+            }
+        };
+
+        // Configuración del gráfico
+        const ctx = document.getElementById('reactionChart').getContext('2d');
+        let chart;
+
+        // Función para inicializar el gráfico
+        function initChart() {
+            const datasets = [];
+            
+            // Crear datasets para cada curva
+            Object.keys(curves).forEach(key => {
+                const curve = curves[key];
+                datasets.push({
+                    label: curve.label,
+                    data: curve.data,
+                    borderColor: curve.color,
+                    backgroundColor: curve.color + '20',
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    fill: false
+                });
+            });
+            
+            // Crear el gráfico
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: {
+                                display: true,
+                                text: 'Actividad del Agua (a_w)',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            min: 0,
+                            max: 1,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Velocidad Relativa de Reacción',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            min: 0,
+                            max: 10,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        annotation: {
+                            annotations: {
+                                // Zona 1: Monocapa
+                                zone1: {
+                                    type: 'box',
+                                    xMin: 0,
+                                    xMax: 0.22,
+                                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                                    borderColor: 'rgba(255, 99, 132, 0.3)',
+                                    borderWidth: 1,
+                                    label: {
+                                        display: true,
+                                        content: 'Zona 1: Monocapa',
+                                        position: 'start',
+                                        yAdjust: -30,
+                                        backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                                        color: 'white',
+                                        font: {
+                                            size: 12,
+                                            weight: 'bold'
+                                        }
+                                    }
+                                },
+                                // Zona 2: Transición
+                                zone2: {
+                                    type: 'box',
+                                    xMin: 0.22,
+                                    xMax: 0.8,
+                                    backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                                    borderColor: 'rgba(54, 162, 235, 0.3)',
+                                    borderWidth: 1,
+                                    label: {
+                                        display: true,
+                                        content: 'Zona 2: Transición',
+                                        position: 'center',
+                                        yAdjust: -30,
+                                        backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                                        color: 'white',
+                                        font: {
+                                            size: 12,
+                                            weight: 'bold'
+                                        }
+                                    }
+                                },
+                                // Zona 3: Agua Libre
+                                zone3: {
+                                    type: 'box',
+                                    xMin: 0.8,
+                                    xMax: 1,
+                                    backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                                    borderColor: 'rgba(75, 192, 192, 0.3)',
+                                    borderWidth: 1,
+                                    label: {
+                                        display: true,
+                                        content: 'Zona 3: Agua Libre',
+                                        position: 'end',
+                                        yAdjust: -30,
+                                        backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                                        color: 'white',
+                                        font: {
+                                            size: 12,
+                                            weight: 'bold'
+                                        }
+                                    }
+                                },
+                                // Línea vertical inicial
+                                verticalLine: {
+                                    type: 'line',
+                                    mode: 'vertical',
+                                    scaleID: 'x',
+                                    value: 0.5,
+                                    borderColor: 'rgba(0, 0, 0, 0.7)',
+                                    borderWidth: 2,
+                                    borderDash: [5, 5],
+                                    label: {
+                                        display: true,
+                                        content: 'a_w = 0.50',
+                                        position: 'start',
+                                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                                        color: 'white',
+                                        font: {
+                                            size: 12,
+                                            weight: 'bold'
+                                        },
+                                        yAdjust: -20
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Función para interpolar valores Y para un X dado
+        function interpolateY(curveData, x) {
+            // Si el valor está fuera del rango, devolver el valor más cercano
+            if (x <= curveData[0].x) return curveData[0].y;
+            if (x >= curveData[curveData.length - 1].x) return curveData[curveData.length - 1].y;
+            
+            // Encontrar los puntos entre los cuales interpolar
+            for (let i = 0; i < curveData.length - 1; i++) {
+                if (x >= curveData[i].x && x <= curveData[i + 1].x) {
+                    // Interpolación lineal
+                    const x0 = curveData[i].x;
+                    const x1 = curveData[i + 1].x;
+                    const y0 = curveData[i].y;
+                    const y1 = curveData[i + 1].y;
+                    
+                    return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+                }
+            }
+            
+            return 0;
+        }
+
+        // Función para actualizar la línea vertical y la información
+        function updateVerticalLine(awValue) {
+            // Actualizar el valor mostrado
+            document.getElementById('aw-display').textContent = awValue.toFixed(2);
+            document.getElementById('current-aw').textContent = awValue.toFixed(2);
+            
+            // Actualizar la lista de reacciones
+            const reactionsList = document.getElementById('reactions-list');
+            reactionsList.innerHTML = '';
+            
+            // Calcular y mostrar los valores para cada reacción
+            Object.keys(curves).forEach(key => {
+                const curve = curves[key];
+                const yValue = interpolateY(curve.data, awValue);
+                
+                const reactionItem = document.createElement('div');
+                reactionItem.className = 'reaction-item';
+                
+                reactionItem.innerHTML = `
+                    <div class="reaction-color" style="background-color: ${curve.color}"></div>
+                    <div class="reaction-label">${key}</div>
+                    <div class="reaction-name">${curve.label.split(': ')[1]}</div>
+                    <div class="reaction-value">${yValue.toFixed(2)}</div>
+                `;
+                
+                reactionsList.appendChild(reactionItem);
+            });
+            
+            // Actualizar la línea vertical en el gráfico
+            chart.options.plugins.annotation.annotations.verticalLine.value = awValue;
+            chart.options.plugins.annotation.annotations.verticalLine.label.content = `a_w = ${awValue.toFixed(2)}`;
+            
+            // Actualizar el gráfico
+            chart.update();
+        }
+
+        // Inicializar el gráfico cuando se carga la página
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            
+            // Configurar el control deslizante
+            const slider = document.getElementById('aw-slider');
+            const awDisplay = document.getElementById('aw-display');
+            
+            // Establecer valor inicial
+            const initialValue = parseFloat(slider.value);
+            updateVerticalLine(initialValue);
+            
+            // Actualizar cuando se mueve el control deslizante
+            slider.addEventListener('input', function() {
+                const value = parseFloat(this.value);
+                awDisplay.textContent = value.toFixed(2);
+                updateVerticalLine(value);
+            });
+        });
+    </script>
+
+</body>
+<!-- Pie de página -->
+    <footer>
+        <div class="footer">
+            <p>Hernán García - Desarrollador Web - 2025.</p>
+            <p>Todos los derechos reservados.</p>
+        </div>
+    </footer>
+</html>
